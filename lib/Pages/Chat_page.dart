@@ -17,14 +17,18 @@ class chat_page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     //String email = ModalRoute.of(context)!.settings.arguments as String;
-    var email =ModalRoute.of(context)!.settings.arguments;
-    return StreamBuilder<QuerySnapshot>(
+    final String email = ModalRoute.of(context)!.settings.arguments as String;    return StreamBuilder<QuerySnapshot>(
       stream: message.orderBy('createdAt',descending: true).snapshots(),
       builder: (context, snapshot) {
         if (snapshot.hasData) {
           List<Message> messagesList = [];
           for (int i = 0; i < snapshot.data!.docs.length; i++) {
-            messagesList.add(Message.fromjson(snapshot.data!.docs[i]));
+            try {
+              messagesList.add(Message.fromjson(snapshot.data!.docs[i]));
+            } catch (e) {
+              print('Error parsing message: $e');
+              print(snapshot.data!.docs[i].data());
+            }
           }
           return Scaffold(
             appBar: AppBar(
